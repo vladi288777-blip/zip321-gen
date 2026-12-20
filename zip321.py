@@ -19,7 +19,7 @@ _ADDR_PREFIXES = {
     "mainnet": ("u1", "zs1", "t1", "t3"),
     "testnet": ("utest1", "ztestsapling1", "tm", "t2"),
 }
-_AMOUNT_RE = re.compile(r"^\d+(\.\d{1,8})?$")  # rejects "50." and ".5"
+_AMOUNT_RE = re.compile(r"^[0-9]+(\.[0-9]{1,8})?$")  # ASCII digits only; rejects "50." and ".5"
 _BECH32_CHARS = set("qpzry9x8gf2tvdw0s3jn54khce6mua7l")
 _BASE58_CHARS = set("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
 _BECH32_HRPS = ("utest", "ztestsapling", "u", "zs")

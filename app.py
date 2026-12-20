@@ -80,35 +80,41 @@ PAGE = """<!doctype html>
  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
  footer{margin-top:34px;color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
  footer b{color:var(--text)}
+ .lang{display:flex;gap:4px;align-items:center}
+ .lang button{padding:5px 10px;font-size:12px;letter-spacing:.06em;border-radius:999px;color:var(--muted)}
+ .lang button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
+ .hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style></head><body><div class="wrap">
 <header>
  <div class="brand"><div class="mark">Z</div><div><b>Zcash Pay Link</b><span>ZIP 321 generator</span></div></div>
- <div class="pill"><i></i>Zcash Build Weekend · Kazakhstan</div>
+ <div class="hr">
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="l-ru">RU</button><button type="button" id="l-en">EN</button></div>
+  <div class="pill"><i></i><span data-i18n="pill"></span></div>
+ </div>
 </header>
-<h1>Платёжная ссылка и QR<br>для <em>Zcash</em> за секунды</h1>
-<p class="lead">Введи адрес и сумму. Получишь готовую ссылку <span class="mono">zcash:</span> и QR-код, который понимает кошелёк.
-Всё считается локально, ничего не уходит в интернет.</p>
+<h1 data-i18n="h1"></h1>
+<p class="lead" data-i18n="lead"></p>
 
 <div class="grid">
  <div class="card">
-  <h2>Платёж</h2>
-  <label for="address">Адрес получателя</label>
-  <input id="address" class="mono" placeholder="utest1… (testnet) или u1… / zs1… (mainnet)" autocomplete="off" spellcheck="false">
+  <h2 data-i18n="h_pay"></h2>
+  <label for="address" data-i18n="l_addr"></label>
+  <input id="address" class="mono" data-ph="ph_addr" autocomplete="off" spellcheck="false">
   <div class="row">
-   <div><label for="amount">Сумма <small>(до 8 знаков)</small></label><input id="amount" placeholder="0.125" inputmode="decimal" autocomplete="off"></div>
-   <div><label for="label">Название <small>(label)</small></label><input id="label" placeholder="Кафе «Нур»" autocomplete="off"></div>
+   <div><label for="amount" data-i18n="l_amount"></label><input id="amount" placeholder="0.125" inputmode="decimal" autocomplete="off"></div>
+   <div><label for="label" data-i18n="l_label"></label><input id="label" data-ph="ph_label" autocomplete="off"></div>
   </div>
-  <label for="message">Сообщение <small>(message)</small></label>
-  <input id="message" placeholder="Заказ №42" autocomplete="off">
-  <label for="memo">Memo <small>(только shielded-адреса, до 512 байт)</small></label>
+  <label for="message" data-i18n="l_message"></label>
+  <input id="message" data-ph="ph_message" autocomplete="off">
+  <label for="memo" data-i18n="l_memo"></label>
   <textarea id="memo" rows="2" placeholder="order 42"></textarea>
   <div id="err"></div>
-  <div class="examples"><button type="button" id="demo">Демо-данные</button><button type="button" id="clear">Очистить</button></div>
+  <div class="examples"><button type="button" id="demo" data-i18n="b_demo"></button><button type="button" id="clear" data-i18n="b_clear"></button></div>
  </div>
 
  <div class="card">
-  <h2>Результат</h2>
-  <div id="empty" class="empty"><div class="big">▦</div>Здесь появятся ссылка и QR-код</div>
+  <h2 data-i18n="h_result"></h2>
+  <div id="empty" class="empty"><div class="big">▦</div><span data-i18n="empty"></span></div>
   <div id="out">
    <div class="badges" id="badges"></div>
    <div class="amount" id="amt"></div>
@@ -116,52 +122,121 @@ PAGE = """<!doctype html>
    <div class="qrbox" id="qr"></div>
    <div class="uri mono" id="uri"></div>
    <div class="actions">
-    <button class="primary" id="copy" type="button">Копировать ссылку</button>
-    <button id="dl" type="button">Скачать QR (.svg)</button>
-    <a class="btn" id="open" href="#">Открыть в кошельке</a>
+    <button class="primary" id="copy" type="button" data-i18n="b_copy"></button>
+    <button id="dl" type="button" data-i18n="b_dl"></button>
+    <a class="btn" id="open" href="#" data-i18n="b_open"></a>
    </div>
   </div>
  </div>
 </div>
 
-<footer><span><b>zip321-gen</b> · Developer Tools &amp; Infrastructure</span><span>Спецификация: ZIP 321 · работает локально на 127.0.0.1</span></footer>
+<footer><span><b>zip321-gen</b> · Developer Tools &amp; Infrastructure</span><span data-i18n="foot"></span></footer>
 </div>
 <script>
+const T={
+ru:{
+ title:"Zcash Pay Link · ZIP 321",pill:"Zcash Build Weekend · Kazakhstan",
+ h1:"Платёжная ссылка и QR<br>для <em>Zcash</em> за секунды",
+ lead:'Введи адрес и сумму. Получишь готовую ссылку <span class="mono">zcash:</span> и QR-код, который понимает кошелёк. Всё считается локально, ничего не уходит в интернет.',
+ h_pay:"Платёж",l_addr:"Адрес получателя",l_amount:"Сумма <small>(до 8 знаков)</small>",
+ l_label:"Название <small>(label)</small>",l_message:"Сообщение <small>(message)</small>",
+ l_memo:"Memo <small>(только shielded-адреса, до 512 байт)</small>",
+ ph_addr:"utest1… (testnet) или u1… / zs1… (mainnet)",ph_label:"Кафе «Нур»",ph_message:"Заказ №42",
+ b_demo:"Демо-данные",b_clear:"Очистить",h_result:"Результат",empty:"Здесь появятся ссылка и QR-код",
+ b_copy:"Копировать ссылку",copied:"Скопировано ✓",copy_fail:"Выдели и скопируй вручную",
+ b_dl:"Скачать QR (.svg)",b_open:"Открыть в кошельке",
+ foot:"Спецификация: ZIP 321 · работает локально на 127.0.0.1",
+ no_amount:"сумма не указана",recipient:"Получатель: ",
+ ck_ok:"✓ контрольная сумма адреса верна",ck_bad:"⚠ контрольная сумма не сходится — проверь адрес",
+ demo_badge:"демо-адрес, не настоящий",pub_badge:"⚠ прозрачный адрес: платёж виден всем в блокчейне",srv:"Сервер не отвечает: ",
+ demo_label:"Кафе «Нур»",demo_message:"Заказ №42"},
+en:{
+ title:"Zcash Pay Link · ZIP 321",pill:"Zcash Build Weekend · Kazakhstan",
+ h1:"A Zcash payment link and QR<br>in <em>seconds</em>",
+ lead:'Enter an address and an amount. You get a ready <span class="mono">zcash:</span> link and a QR code that a wallet understands. Everything is computed locally, nothing leaves your machine.',
+ h_pay:"Payment",l_addr:"Recipient address",l_amount:"Amount <small>(up to 8 decimals)</small>",
+ l_label:"Label <small>(optional)</small>",l_message:"Message <small>(optional)</small>",
+ l_memo:"Memo <small>(shielded addresses only, up to 512 bytes)</small>",
+ ph_addr:"utest1… (testnet) or u1… / zs1… (mainnet)",ph_label:"Nur Cafe",ph_message:"Order #42",
+ b_demo:"Demo data",b_clear:"Clear",h_result:"Result",empty:"The link and the QR code will appear here",
+ b_copy:"Copy link",copied:"Copied ✓",copy_fail:"Select and copy manually",
+ b_dl:"Download QR (.svg)",b_open:"Open in wallet",
+ foot:"Spec: ZIP 321 · runs locally on 127.0.0.1",
+ no_amount:"no amount set",recipient:"Recipient: ",
+ ck_ok:"✓ address checksum is valid",ck_bad:"⚠ address checksum does not match — check the address",
+ demo_badge:"demo address, not real",pub_badge:"⚠ transparent address: the payment is public on-chain",srv:"Server is not responding: ",
+ demo_label:"Nur Cafe",demo_message:"Order #42"}
+};
+// Server errors are English; in Russian mode the common ones are translated.
+const ERR_RU=[
+ [/^bad amount .*use a dot/,"Неверная сумма: нужна точка, до 8 знаков после неё, без «50.» и «.5»"],
+ [/^bad amount/,"Неверная сумма"],
+ [/^amount is above/,"Сумма больше 21 000 000 ZEC"],
+ [/^unknown address format/,"Неизвестный формат адреса (ожидается u1/zs1/t1/t3 или testnet utest1/ztestsapling1/tm)"],
+ [/^address must be lowercase/,"Адрес должен быть в нижнем регистре"],
+ [/^address contains characters/,"В адресе есть символы, которых там быть не может"],
+ [/^address has an unknown prefix/,"У адреса неизвестный префикс"],
+ [/^transparent address has wrong length/,"У прозрачного адреса неверная длина или символы"],
+ [/^memo is not allowed with a transparent/,"Memo нельзя использовать с прозрачным адресом"],
+ [/^memo is [0-9]+ bytes/,"Memo длиннее 512 байт"],
+ [/^memo is longer/,"Memo длиннее 512 байт"],
+ [/^mixed mainnet and testnet/,"В одной ссылке смешаны mainnet и testnet адреса"]
+];
 const ids=["address","amount","label","message","memo"];
 const $=id=>document.getElementById(id);
-let timer, lastSvg="";
-const badge=(cls,t)=>`<span class="badge ${cls}">${t}</span>`;
+let timer, lastSvg="", lang="ru", lastErr=null, demoOn=false;
+try{const s=localStorage.getItem("lang");if(s==="ru"||s==="en")lang=s;else lang=(navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en"}catch(e){}
+const qp=new URLSearchParams(location.search).get("lang"); if(qp==="ru"||qp==="en")lang=qp;
+const t=k=>T[lang][k];
+const badge=(cls,x)=>`<span class="badge ${cls}">${x}</span>`;
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function show(on){$("out").style.display=on?"block":"none";$("empty").style.display=on?"none":"block"}
+function errText(m){if(lang==="ru"){for(const [re,ru] of ERR_RU)if(re.test(m))return ru}return m}
+function applyLang(){
+  document.documentElement.lang=lang; document.title=t("title");
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=t(e.dataset.i18n));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $("l-ru").classList.toggle("on",lang==="ru"); $("l-en").classList.toggle("on",lang==="en");
+  if(lastErr)$("err").textContent=errText(lastErr);
+  if(lastData)render(lastData);
+}
+function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}applyLang()}
+let lastData=null;
+function render(d){
+  const unit=d.network==="testnet"?"TAZ":"ZEC";
+  $("amt").innerHTML=d.amount?esc(d.amount)+"<span>"+unit+"</span>":'<span style="margin:0">'+t("no_amount")+'</span>';
+  const kinds={unified:"Unified",sapling:"Sapling",transparent:"Transparent"};
+  $("who").textContent=[d.label,d.message].filter(Boolean).join(" · ")||t("recipient")+d.address.slice(0,14)+"…"+d.address.slice(-6);
+  let b=badge(d.network==="testnet"?"test":"main",d.network==="testnet"?"TESTNET":"MAINNET")+badge("",kinds[d.kind]||"");
+  if(d.checksum===true) b+=badge("ok",t("ck_ok"));
+  else if(d.checksum===false) b+=badge("warn",t("ck_bad"));
+  if(d.public) b+=badge("warn",t("pub_badge"));
+  if(d.memo) b+=badge("","memo");
+  if($("address").value.trim()===window.demoAddr) b+=badge("warn",t("demo_badge"));
+  $("badges").innerHTML=b;
+}
 async function update(){
   const q=new URLSearchParams();
   ids.forEach(i=>{const v=$(i).value.trim(); if(v) q.set(i,v)});
-  $("err").textContent="";
+  $("err").textContent=""; lastErr=null; lastData=null;
   if(!q.get("address")){show(false);return}
   try{
     const r=await fetch("/api/build?"+q); const d=await r.json();
-    if(!r.ok){show(false);$("err").textContent=d.error;return}
+    if(!r.ok){show(false);lastErr=d.error;$("err").textContent=errText(d.error);return}
     lastSvg=d.svg; $("qr").innerHTML=d.svg; $("uri").textContent=d.uri; $("open").href=d.uri;
-    const unit=d.network==="testnet"?"TAZ":"ZEC";
-    $("amt").innerHTML=d.amount?esc(d.amount)+"<span>"+unit+"</span>":'<span style="margin:0">сумма не указана</span>';
-    const kinds={unified:"Unified",sapling:"Sapling",transparent:"Transparent"};
-    $("who").textContent=[d.label,d.message].filter(Boolean).join(" · ")||"Получатель: "+d.address.slice(0,14)+"…"+d.address.slice(-6);
-    let b=badge(d.network==="testnet"?"test":"main",d.network==="testnet"?"TESTNET":"MAINNET")+badge("",kinds[d.kind]||"");
-    if(d.checksum===true) b+=badge("ok","✓ контрольная сумма адреса верна");
-    else if(d.checksum===false) b+=badge("warn","⚠ контрольная сумма не сходится — проверь адрес");
-    if(d.memo) b+=badge("","memo");
-    if($("address").value.trim()===window.demoAddr) b+=badge("warn","демо-адрес, не настоящий");
-    $("badges").innerHTML=b; show(true);
-  }catch(e){$("err").textContent="Сервер не отвечает: "+e}
+    lastData=d; render(d); show(true);
+  }catch(e){$("err").textContent=t("srv")+e}
 }
 ids.forEach(i=>$(i).addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(update,180)}));
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("uri").textContent);$("copy").textContent="Скопировано ✓"}catch(e){$("copy").textContent="Выдели и скопируй вручную"}
-  setTimeout(()=>$("copy").textContent="Копировать ссылку",1600)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("uri").textContent);$("copy").textContent=t("copied")}catch(e){$("copy").textContent=t("copy_fail")}
+  setTimeout(()=>$("copy").textContent=t("b_copy"),1600)};
 $("dl").onclick=()=>{const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([lastSvg],{type:"image/svg+xml"}));a.download="zcash-pay-qr.svg";a.click();URL.revokeObjectURL(a.href)};
-$("demo").onclick=async()=>{const r=await fetch("/api/demo");window.demoAddr=(await r.json()).address;$("address").value=window.demoAddr;$("amount").value="0.125";$("label").value="Кафе «Нур»";
-  $("message").value="Заказ №42";$("memo").value="order 42";update()};
+$("demo").onclick=async()=>{const r=await fetch("/api/demo");window.demoAddr=(await r.json()).address;$("address").value=window.demoAddr;$("amount").value="0.125";$("label").value=t("demo_label");
+  $("message").value=t("demo_message");$("memo").value="order 42";update()};
 $("clear").onclick=()=>{ids.forEach(i=>$(i).value="");update()};
+$("l-ru").onclick=()=>setLang("ru"); $("l-en").onclick=()=>setLang("en");
+applyLang();
 </script></body></html>
 """
 
@@ -184,7 +259,7 @@ def build(params: dict) -> dict:
         segno.make(uri, error="m").save(buf, kind="svg", border=1, xmldecl=False, svgns=True, nl=False)
         svg = buf.getvalue().decode("utf-8")
         # segno gives fixed width/height and no viewBox; add one so CSS can scale it
-        svg = re.sub(r'width="(\d+)" height="(\d+)"',
+        svg = re.sub(r'width="([0-9]+)" height="([0-9]+)"',
                      r'viewBox="0 0 \1 \2" shape-rendering="crispEdges"', svg, count=1)
     except ImportError:
         svg = "<p>QR недоступен: pip install segno</p>"
@@ -198,6 +273,7 @@ def build(params: dict) -> dict:
         "label": p.label, "message": p.message, "memo": bool(p.memo),
         "network": zip321.detect_network(addr), "kind": kind,
         "checksum": zip321.verify_checksum(addr),
+        "public": kind == "transparent",
     }
 
 
@@ -211,6 +287,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):  # noqa: N802
+        # Refuse requests whose Host header is not localhost (DNS-rebinding protection).
+        if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
+            self._send(403, b"forbidden", "text/plain")
+            return
         url = urlparse(self.path)
         if url.path == "/":
             self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")

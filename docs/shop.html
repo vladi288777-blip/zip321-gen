@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nur Cafe · Pay with Zcash (demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2716%27 fill=%27%23f4b728%27/%3E%3Ctext x=%2716%27 y=%2722.5%27 font-size=%2719%27 font-weight=%27800%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 fill=%27%23111%27%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="wrap">
+<header>
+ <div class="brand"><div class="mark">Z</div><div><b>Nur Cafe</b><span data-i18n="sub"></span></div></div>
+ <div class="hr">
+  <a class="back" href="index.html" data-i18n="nav_tool"></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="l-ru">RU</button><button type="button" id="l-en">EN</button></div>
+ </div>
+</header>
+<h1 data-i18n="h1"></h1>
+<p class="lead" data-i18n="lead"></p>
+
+<div class="grid">
+ <div class="card">
+  <h2 data-i18n="h_menu"></h2>
+  <div id="menu"></div>
+  <div class="total"><span data-i18n="total"></span><span id="total">0</span></div>
+  <details>
+   <summary data-i18n="sum_addr"></summary>
+   <label for="addr" data-i18n="l_addr"></label>
+   <input id="addr" class="mono" autocomplete="off" spellcheck="false">
+   <p class="note warn" id="addrnote"></p>
+  </details>
+  <div id="err"></div>
+ </div>
+
+ <div class="card">
+  <h2><span data-i18n="h_pay"></span> · <span id="orderid"></span></h2>
+  <div id="empty" class="empty"><div class="big">☕</div><span data-i18n="empty"></span></div>
+  <div id="out">
+   <div class="badges" id="badges"></div>
+   <div class="qrbox" id="qr"></div>
+   <a class="btn primary big-btn" id="pay" href="#" data-i18n="b_pay"></a>
+   <p class="note" data-i18n="scan"></p>
+   <table class="inside" id="inside"></table>
+   <p class="note warn" data-i18n="no_check"></p>
+  </div>
+ </div>
+</div>
+
+<div class="card" style="margin-top:22px">
+ <h2 data-i18n="h_code"></h2>
+ <p class="note" style="margin-top:0" data-i18n="code_text"></p>
+ <pre class="code">&lt;script src="qrcode.js"&gt;&lt;/script&gt;
+&lt;script src="zip321.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const d = Zip321.describe({
+    address: "u1…",            // shop's own address
+    amount:  "0.0065",         // order total, ZEC
+    memo:    "order 1042",     // shielded addresses only
+    label:   "Nur Cafe",
+    message: "Order #1042"
+  });
+  payButton.href = d.uri;                 // opens the wallet on a phone
+  qrBox.innerHTML = Zip321.qrSvg(d.uri);  // QR code for another device
+&lt;/script&gt;</pre>
+</div>
+
+<footer><span><b>zip321-gen</b> · Developer Tools &amp; Infrastructure</span><span data-i18n="foot"></span></footer>
+</div>
+<script src="qrcode.js"></script>
+<script src="zip321.js"></script>
+<script>
+const T={
+ru:{
+ title:"Nur Cafe · Оплата Zcash (демо)",sub:"Демо-интеграция zip321-gen",nav_tool:"← Генератор",
+ h1:"Заказ и оплата <em>Zcash</em>",
+ lead:"Это пример того, как магазин подключает библиотеку: выбери позиции, и страница сама соберёт платёжную ссылку и QR под этот заказ. Деньги здесь не принимаются.",
+ h_menu:"Меню",total:"Итого",h_pay:"Оплата",empty:"Выбери что-нибудь из меню",
+ sum_addr:"Адрес магазина (по умолчанию демо-адрес)",l_addr:"Адрес, на который идёт оплата",
+ addr_demo:"Это демо-адрес: ключей от него нет ни у кого, не отправляй на него деньги. Чтобы проверить свой кошелёк, вставь сюда свой адрес для получения.",
+ addr_own:"Используется твой адрес. Проверь его: платёж уйдёт именно туда.",
+ b_pay:"Оплатить Zcash",scan:"На телефоне нажми кнопку, и откроется кошелёк. С компьютера отсканируй QR кошельком на телефоне.",
+ no_check:"Демо не видит блокчейн и не может подтвердить оплату. Настоящему магазину нужен сервис, который замечает входящий платёж. Никогда не вставляй seed-фразу или ключ на сайт.",
+ h_code:"Как подключить",code_text:"Две подключаемые строки и один вызов. Ниже весь код интеграции.",
+ foot:"Спецификация: ZIP 321 · всё считается в браузере",
+ r_addr:"Адрес",r_amount:"Сумма",r_memo:"Memo",r_label:"Название",r_message:"Сообщение",
+ memo_skip:"нет (у прозрачного адреса memo не бывает)",
+ ck_ok:"✓ контрольная сумма адреса верна",ck_bad:"⚠ контрольная сумма не сходится — проверь адрес",
+ pub_badge:"⚠ прозрачный адрес: платёж виден всем в блокчейне",demo_badge:"демо-адрес, не настоящий",
+ qr_fail:"QR не получился: ссылка слишком длинная",
+ items:{esp:"Эспрессо",cap:"Капучино",cro:"Круассан",tea:"Чай"},order:"Заказ №"},
+en:{
+ title:"Nur Cafe · Pay with Zcash (demo)",sub:"zip321-gen integration demo",nav_tool:"← Generator",
+ h1:"Order and pay with <em>Zcash</em>",
+ lead:"This is an example of how a shop plugs the library in: pick items and the page builds a payment link and a QR code for this exact order. No money is accepted here.",
+ h_menu:"Menu",total:"Total",h_pay:"Payment",empty:"Pick something from the menu",
+ sum_addr:"Shop address (a demo address by default)",l_addr:"Address that receives the payment",
+ addr_demo:"This is a demo address: nobody holds its keys, do not send money to it. To test your own wallet, paste your own receiving address here.",
+ addr_own:"Your own address is used. Check it: the payment goes exactly there.",
+ b_pay:"Pay with Zcash",scan:"On a phone, tap the button and the wallet opens. From a computer, scan the QR with a wallet on your phone.",
+ no_check:"This demo cannot see the blockchain, so it cannot confirm payment. A real shop needs a service that notices the incoming payment. Never paste a seed phrase or a key into a website.",
+ h_code:"How to plug it in",code_text:"Two script tags and one call. This is the whole integration code.",
+ foot:"Spec: ZIP 321 · everything is computed in your browser",
+ r_addr:"Address",r_amount:"Amount",r_memo:"Memo",r_label:"Label",r_message:"Message",
+ memo_skip:"none (transparent addresses cannot carry a memo)",
+ ck_ok:"✓ address checksum is valid",ck_bad:"⚠ address checksum does not match — check the address",
+ pub_badge:"⚠ transparent address: the payment is public on-chain",demo_badge:"demo address, not real",
+ qr_fail:"QR failed: the link is too long",
+ items:{esp:"Espresso",cap:"Cappuccino",cro:"Croissant",tea:"Tea"},order:"Order #"}
+};
+const ERR_RU=[
+ [/^unknown address format/,"Неизвестный формат адреса (ожидается u1/zs1/t1/t3 или testnet utest1/ztestsapling1/tm)"],
+ [/^address must be lowercase/,"Адрес должен быть в нижнем регистре"],
+ [/^address contains characters/,"В адресе есть символы, которых там быть не может"],
+ [/^address has an unknown prefix/,"У адреса неизвестный префикс"],
+ [/^transparent address has wrong length/,"У прозрачного адреса неверная длина или символы"],
+ [/^mixed mainnet and testnet/,"В одной ссылке смешаны mainnet и testnet адреса"]
+];
+const $=id=>document.getElementById(id);
+const PRICE={esp:200000,cap:300000,cro:250000,tea:150000}; // in 1e-8 ZEC
+const qty={esp:0,cap:0,cro:0,tea:0};
+const DEMO=Zip321.makeDemoAddress();
+const orderNo=1000+Math.floor(Math.random()*9000);
+let lang="ru", lastErr=null;
+try{const s=localStorage.getItem("lang");lang=(s==="ru"||s==="en")?s:((navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en")}catch(e){}
+const qp=new URLSearchParams(location.search).get("lang"); if(qp==="ru"||qp==="en")lang=qp;
+const t=k=>T[lang][k];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const badge=(cls,x)=>`<span class="badge ${cls}">${x}</span>`;
+function fmt(units){const s=String(units).padStart(9,"0");const i=s.slice(0,-8),f=s.slice(-8).replace(/0+$/,"");return f?i+"."+f:i}
+function errText(m){if(lang==="ru"){for(const [re,ru] of ERR_RU)if(re.test(m))return ru}return m}
+function drawMenu(){
+  $("menu").innerHTML=Object.keys(PRICE).map(k=>`<div class="item"><div><b>${t("items")[k]}</b><small>${fmt(PRICE[k])}</small></div>
+   <div class="qty"><button type="button" data-k="${k}" data-d="-1" aria-label="-">−</button><span>${qty[k]}</span><button type="button" data-k="${k}" data-d="1" aria-label="+">+</button></div></div>`).join("");
+}
+function update(){
+  const units=Object.keys(PRICE).reduce((s,k)=>s+PRICE[k]*qty[k],0);
+  const addr=$("addr").value.trim();
+  $("addrnote").textContent=addr===DEMO?t("addr_demo"):t("addr_own");
+  $("err").textContent=""; lastErr=null;
+  $("total").textContent=fmt(units); $("orderid").textContent=t("order")+orderNo;
+  if(!units||!addr){$("out").style.display="none";$("empty").style.display="block";return}
+  try{
+    const transparent=Zip321.isTransparent(addr), id=t("order")+orderNo;
+    const d=Zip321.describe({address:addr,amount:fmt(units),memo:transparent?null:"order "+orderNo,label:"Nur Cafe",message:id});
+    let svg; try{svg=Zip321.qrSvg(d.uri)}catch(e){svg="<p>"+t("qr_fail")+"</p>"}
+    $("qr").innerHTML=svg; $("pay").href=d.uri;
+    const unit=d.network==="testnet"?"TAZ":"ZEC";
+    let b=badge(d.network==="testnet"?"test":"main",d.network==="testnet"?"TESTNET":"MAINNET");
+    if(d.checksum===true)b+=badge("ok",t("ck_ok")); else if(d.checksum===false)b+=badge("warn",t("ck_bad"));
+    if(d.public)b+=badge("warn",t("pub_badge"));
+    if(addr===DEMO)b+=badge("warn",t("demo_badge"));
+    $("badges").innerHTML=b;
+    $("inside").innerHTML=[[t("r_addr"),d.address.slice(0,16)+"…"+d.address.slice(-8)],[t("r_amount"),fmt(units)+" "+unit],
+      [t("r_memo"),transparent?t("memo_skip"):"order "+orderNo],[t("r_label"),"Nur Cafe"],[t("r_message"),id]]
+      .map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
+    $("out").style.display="block";$("empty").style.display="none";
+  }catch(e){
+    $("out").style.display="none";$("empty").style.display="block";
+    if(e instanceof Zip321.Zip321Error){lastErr=e.message;$("err").textContent=errText(e.message)}else $("err").textContent=String(e);
+  }
+}
+function applyLang(){
+  document.documentElement.lang=lang; document.title=t("title");
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=t(e.dataset.i18n));
+  $("l-ru").classList.toggle("on",lang==="ru"); $("l-en").classList.toggle("on",lang==="en");
+  drawMenu(); update();
+}
+$("menu").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;
+  qty[b.dataset.k]=Math.max(0,Math.min(20,qty[b.dataset.k]+Number(b.dataset.d)));drawMenu();update()});
+$("addr").value=DEMO; $("addr").addEventListener("input",update);
+$("l-ru").onclick=()=>{lang="ru";try{localStorage.setItem("lang","ru")}catch(e){}applyLang()};
+$("l-en").onclick=()=>{lang="en";try{localStorage.setItem("lang","en")}catch(e){}applyLang()};
+applyLang();
+</script></body></html>

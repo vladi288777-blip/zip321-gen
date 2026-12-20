@@ -11,6 +11,11 @@ MAIN_T = "t1" + "Q" * 33
 
 
 class Build(unittest.TestCase):
+    def test_amount_accepts_ascii_digits_only(self):
+        for bad in ("\uff11\uff12", "\u0661", "1\n2"):  # full-width, Arabic-Indic, newline inside
+            with self.assertRaises(Zip321Error, msg=repr(bad)):
+                zip321.validate_amount(bad)
+
     def test_simple(self):
         self.assertEqual(build_uri([Payment(UNIFIED_T, "0.125")]),
                          f"zcash:{UNIFIED_T}?amount=0.125")
@@ -155,6 +160,62 @@ class Checksum(unittest.TestCase):
         # fake-looking but well-formed address: link is built, checksum reported False
         self.assertIs(zip321.verify_checksum(UNIFIED_T), False)
         self.assertTrue(build_uri([Payment(UNIFIED_T, "1")]).startswith("zcash:"))
+
+
+class PrivacySecurity(unittest.TestCase):
+    """Checks behind the claims in the README 'Privacy and security' section."""
+
+    def test_page_has_no_external_resources(self):
+        import re
+        import app
+        urls = re.findall(r"""(?:src|href|action)\s*=\s*["']?(https?:)?//""", app.PAGE)
+        self.assertEqual(urls, [])
+        self.assertNotRegex(app.PAGE, r"(?i)<script[^>]+src=|<link[^>]+href=|@import|url\(\s*[\"']?https?:")
+
+    def test_server_binds_localhost_only(self):
+        import app
+        self.assertEqual(app.HOST, "127.0.0.1")
+
+    def test_transparent_address_is_flagged_public(self):
+        import app
+        self.assertTrue(app.build({"address": [MAIN_T], "amount": ["1"]})["public"])
+        self.assertFalse(app.build({"address": [SAPLING], "amount": ["1"]})["public"])
+
+    def test_foreign_host_header_is_refused(self):
+        import http.client
+        import threading
+        from http.server import HTTPServer
+        import app
+        srv = HTTPServer(("127.0.0.1", 0), app.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            for host, want in (("evil.example", 403), ("127.0.0.1:8321", 200), ("localhost", 200)):
+                c = http.client.HTTPConnection("127.0.0.1", srv.server_port)
+                c.putrequest("GET", "/", skip_host=True)
+                c.putheader("Host", host)
+                c.endheaders()
+                self.assertEqual(c.getresponse().status, want, host)
+                c.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
+
+
+class StaticSiteIsOffline(unittest.TestCase):
+    """The pages in docs/ (for GitHub Pages) must not talk to any server."""
+
+    def test_docs_have_no_network_code_or_external_resources(self):
+        import re
+        from pathlib import Path
+        docs = Path(__file__).parent / "docs"
+        for name in ("index.html", "shop.html", "zip321.js", "qrcode.js", "style.css"):
+            text = (docs / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts", name)
+            if name.endswith((".html", ".css")):
+                self.assertEqual(re.findall(r"""(?:src|href)\s*=\s*["']https?://""", text), [], name)
+                self.assertNotRegex(text, r"@import|url\(\s*[\"']?https?:", name)
 
 
 if __name__ == "__main__":
