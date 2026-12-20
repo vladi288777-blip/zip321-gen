@@ -50,6 +50,15 @@ python3 -m unittest
 
 **Not checked yet:** scanning the QR with a phone camera and opening the link on a phone, Sapling and transparent links in a wallet, `label`/`message`/`memo` in a wallet, other amounts (for example 8 decimals), and testnet with a real wallet. The demo shop cannot confirm that a payment arrived: it does not read the blockchain.
 
+## Where it fits
+
+ZIP 321 is built around two sides: a merchant generates the payment request and a wallet consumes it. Wallets already read these links, so this tool is for the merchant side.
+
+- **Good fit:** donation pages, small shops, event tickets and similar pages where a link and QR code with a preset address, amount and memo are enough. `docs/shop.html` shows this with a demo cafe.
+- **Not a replacement for a payment processor.** Services such as the BTCPay Server Zcash plugin or CipherPay also notice that a payment arrived and update the order. This tool only builds the link. A shop that needs automatic order confirmation should use such a service, and can use this library for the link part.
+- **Not integrated into any wallet or plugin.** `docs/shop.html` is an example inside this repository, not a connection to a real shop or wallet.
+- Unified addresses are supported, as well as Sapling and transparent ones.
+
 ## What it does
 
 - Builds a `zcash:` link from an address, amount, memo, label and message, and draws a QR code.
