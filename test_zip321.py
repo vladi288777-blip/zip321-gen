@@ -94,5 +94,68 @@ class Parse(unittest.TestCase):
         self.assertEqual(zip321.detect_network(SAPLING), "mainnet")
 
 
+# --- checksum tests -------------------------------------------------------
+_B32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def _b32_encode(hrp: str, data: list[int], const: int) -> str:
+    exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    mod = zip321._bech32_polymod(exp + data + [0] * 6) ^ const
+    check = [(mod >> 5 * (5 - i)) & 31 for i in range(6)]
+    return hrp + "1" + "".join(_B32[d] for d in data + check)
+
+
+def _b58check_encode(payload: bytes) -> str:
+    import hashlib
+    raw = payload + hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    n = int.from_bytes(raw, "big")
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = _B58[r] + out
+    return "1" * (len(raw) - len(raw.lstrip(b"\x00"))) + out
+
+
+class Checksum(unittest.TestCase):
+    def test_standard_vectors(self):
+        for s in ("A12UEL5L", "abcdef1qpzry9x8gf2tvdw0s3jn54khce6mua7lmqqqxw"):
+            self.assertTrue(zip321.bech32_verify(s, 1), s)
+        self.assertTrue(zip321.bech32_verify("A1LQFN3A", zip321._BECH32M_CONST))
+        self.assertFalse(zip321.bech32_verify("A12UEL5L", zip321._BECH32M_CONST))
+        self.assertFalse(zip321.bech32_verify("a12uel5m", 1))
+        self.assertEqual(len(zip321.base58check_decode("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")), 21)
+        self.assertIsNone(zip321.base58check_decode("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb"))
+
+    def test_zcash_address_types(self):
+        data = [i % 32 for i in range(3, 80)]
+        cases = {
+            "u": ("u", zip321._BECH32M_CONST), "utest": ("utest", zip321._BECH32M_CONST),
+            "zs": ("zs", 1), "ztestsapling": ("ztestsapling", 1),
+        }
+        for hrp, (name, const) in cases.items():
+            addr = _b32_encode(name, data, const)
+            self.assertIs(zip321.verify_checksum(addr), True, addr[:12])
+            bad = addr[:-1] + ("q" if addr[-1] != "q" else "p")
+            self.assertIs(zip321.verify_checksum(bad), False, bad[:12])
+        for prefix, pb in zip321._T_ADDR_PREFIX.items():
+            addr = _b58check_encode(pb + bytes(range(20)))
+            self.assertTrue(addr.startswith(prefix), addr)
+            self.assertIs(zip321.verify_checksum(addr), True)
+            bad = addr[:-1] + ("2" if addr[-1] != "2" else "3")
+            self.assertIs(zip321.verify_checksum(bad), False)
+
+    def test_demo_address_is_valid_and_testnet(self):
+        a = zip321.make_demo_address()
+        self.assertIs(zip321.verify_checksum(a), True)
+        self.assertEqual(zip321.detect_network(a), "testnet")
+        self.assertTrue(build_uri([Payment(a, "0.125", memo="hi")]).startswith("zcash:"))
+
+    def test_checksum_never_blocks_building(self):
+        # fake-looking but well-formed address: link is built, checksum reported False
+        self.assertIs(zip321.verify_checksum(UNIFIED_T), False)
+        self.assertTrue(build_uri([Payment(UNIFIED_T, "1")]).startswith("zcash:"))
+
+
 if __name__ == "__main__":
     unittest.main()

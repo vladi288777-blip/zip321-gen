@@ -2,7 +2,7 @@
 
 Small tool for making and checking Zcash payment links ([ZIP 321](https://zips.z.cash/zip-0321)) and their QR codes. Built for Zcash Build Weekend (Developer Tools & Infrastructure).
 
-Status: early draft. The library, CLI and a local web page work. Not yet checked with a real wallet.
+Status: working prototype. Library, CLI and a local web page (dark/gold theme) work. The QR code was decoded back to the exact link in a headless browser, but it has not been scanned by a real wallet yet.
 
 ## What it does
 
@@ -17,7 +17,7 @@ pip install segno   # for the QR code
 python3 app.py      # then open http://127.0.0.1:8321
 ```
 
-Fill in the address and amount: the link and QR update as you type. It listens on localhost only and sends nothing to the internet.
+Fill in the address and amount: the link and QR update as you type. The page shows the network (testnet/mainnet), the address type, whether the address checksum matches, and has Copy, Download QR (.svg) and Open in wallet buttons. "Демо-данные" fills in a demo address that is NOT a real wallet. It listens on localhost only and sends nothing to the internet.
 
 ## Use (command line)
 
@@ -38,6 +38,7 @@ python3 -m unittest
 
 ## Limits
 
-- Addresses are checked by prefix, allowed characters and length (`u1`, `zs1`, `t1`, `t3`, `utest1`, `ztestsapling1`, `tm`, `t2`). The checksum is not verified, so a mistyped address made of valid characters can pass. Wallets do verify it.
+- Addresses are checked by prefix, allowed characters and length (`u1`, `zs1`, `t1`, `t3`, `utest1`, `ztestsapling1`, `tm`, `t2`). The checksum (Bech32/Bech32m, base58check) is also checked, but only as a warning: a mismatch is shown but does not block the link. The Unified-address checksum code is tested against standard Bech32/Bech32m vectors and generated addresses, not yet against a real wallet address.
+- Only the checksum is checked, not whether the address really exists or belongs to anyone.
 - Sprout addresses and custom assets (`req-asset`) are not supported.
 - Use testnet (TAZ) for experiments.

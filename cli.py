@@ -31,6 +31,8 @@ def main() -> int:
         if args.cmd == "build":
             p = zip321.Payment(args.address, args.amount, args.memo, args.label, args.message)
             uri = zip321.build_uri([p])
+            if zip321.verify_checksum(args.address) is False:
+                print("WARNING: address checksum does not match - check the address", file=sys.stderr)
             print(uri)
             if args.qr:
                 zip321.make_qr(uri, args.qr)
@@ -39,6 +41,8 @@ def main() -> int:
             for i, p in enumerate(zip321.parse_uri(args.uri), 1):
                 net = zip321.detect_network(p.address)
                 print(f"#{i} [{net}] {p.address}")
+                if zip321.verify_checksum(p.address) is False:
+                    print("   WARNING: address checksum does not match", file=sys.stderr)
                 for k in ("amount", "memo", "label", "message"):
                     v = getattr(p, k)
                     if v is not None:

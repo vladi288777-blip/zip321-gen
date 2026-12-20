@@ -214,3 +214,88 @@ def make_qr(uri: str, path: str, scale: int = 8) -> None:
     except ImportError as e:
         raise Zip321Error("QR needs segno: pip install segno") from e
     segno.make(uri, error="m").save(path, scale=scale, border=2)
+
+
+# ---------------------------------------------------------------------------
+# Checksum verification (soft check: used for warnings, never blocks a link)
+# ---------------------------------------------------------------------------
+_BECH32_ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+_BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_BECH32_CONST = 1
+_BECH32M_CONST = 0x2BC830A3
+_T_ADDR_PREFIX = {"t1": b"\x1c\xb8", "t3": b"\x1c\xbd", "tm": b"\x1d\x25", "t2": b"\x1c\xba"}
+
+
+def _bech32_polymod(values: list[int]) -> int:
+    gen = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
+    chk = 1
+    for v in values:
+        top = chk >> 25
+        chk = (chk & 0x1FFFFFF) << 5 ^ v
+        for i in range(5):
+            chk ^= gen[i] if (top >> i) & 1 else 0
+    return chk
+
+
+def bech32_verify(s: str, const: int) -> bool:
+    """True if `s` is a valid bech32 (const=1) or bech32m string. No length limit."""
+    if s != s.lower() and s != s.upper():
+        return False
+    s = s.lower()
+    hrp, sep, data = s.rpartition("1")
+    if not sep or not hrp or len(data) < 6:
+        return False
+    try:
+        values = [_BECH32_ALPHABET.index(c) for c in data]
+    except ValueError:
+        return False
+    hrp_exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    return _bech32_polymod(hrp_exp + values) == const
+
+
+def base58check_decode(s: str) -> bytes | None:
+    """Return the payload (without the 4 checksum bytes) or None if invalid."""
+    import hashlib
+
+    n = 0
+    for c in s:
+        i = _BASE58_ALPHABET.find(c)
+        if i < 0:
+            return None
+        n = n * 58 + i
+    raw = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    raw = b"\x00" * (len(s) - len(s.lstrip("1"))) + raw
+    if len(raw) < 5:
+        return None
+    payload, check = raw[:-4], raw[-4:]
+    if hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4] != check:
+        return None
+    return payload
+
+
+def verify_checksum(address: str) -> bool | None:
+    """True/False if the address checksum is right/wrong, None if type unknown."""
+    if is_transparent(address):
+        payload = base58check_decode(address)
+        if payload is None or len(payload) != 22:
+            return False
+        return payload[:2] == _T_ADDR_PREFIX[address[:2]]
+    if address.startswith(("u1", "utest1")):
+        return bech32_verify(address, _BECH32M_CONST)
+    if address.startswith(("zs1", "ztestsapling1")):
+        return bech32_verify(address, _BECH32_CONST)
+    return None
+
+
+def make_demo_address() -> str:
+    """A syntactically valid testnet unified-looking address for demos.
+
+    It has a correct Bech32m checksum but is NOT a real wallet address: nobody
+    holds its keys. Never send funds to it.
+    """
+    hrp = "utest"
+    data = [(i * 7 + 3) % 32 for i in range(100)]
+    exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    mod = _bech32_polymod(exp + data + [0] * 6) ^ _BECH32M_CONST
+    check = [(mod >> 5 * (5 - i)) & 31 for i in range(6)]
+    return hrp + "1" + "".join(_BECH32_ALPHABET[d] for d in data + check)
